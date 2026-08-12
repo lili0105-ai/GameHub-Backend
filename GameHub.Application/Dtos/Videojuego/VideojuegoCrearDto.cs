@@ -1,4 +1,3 @@
-﻿
 namespace GameHub.Application.Dtos.Videojuego
 {
     public class VideojuegoCrearDto
@@ -12,5 +11,8 @@ namespace GameHub.Application.Dtos.Videojuego
         // FK
         public int GeneroId { get; set; }
         public string UserId { get; set; } = null!;
+
+        // Plataformas seleccionadas
+        public List<int> PlataformaIds { get; set; } = new();
     }
 }

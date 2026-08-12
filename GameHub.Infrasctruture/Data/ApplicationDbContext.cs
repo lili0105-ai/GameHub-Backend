@@ -1,4 +1,4 @@
-﻿using GameHub.Domain.Entities;
+using GameHub.Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -72,10 +72,6 @@ namespace GameHub.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                entity.ToTable(table =>
-                {
-                    table.HasCheckConstraint("CK_Videojuego_Precio", "\"Precio\" > 0");
-                });
             });
 
             builder.Entity<ApplicationUser>(static entity =>

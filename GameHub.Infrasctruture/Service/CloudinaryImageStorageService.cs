@@ -1,4 +1,4 @@
-﻿using CloudinaryDotNet;
+using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using GameHub.Application.Interface.Service;
 
@@ -48,6 +48,15 @@ namespace GameHub.Infrastructure.Service
                 UniqueFilename = true,
                 Overwrite = false
             };
+
+            if (folder == "perfiles")
+            {
+                uploadParams.Transformation = new Transformation()
+                    .Width(500)
+                    .Height(500)
+                    .Crop("fill")
+                    .Gravity("face");
+            }
 
             var result = await _cloudinary.UploadAsync(uploadParams);
 

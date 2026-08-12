@@ -1,4 +1,3 @@
-﻿
 namespace GameHub.Application.Dtos.Videojuego
 {
     public class VideojuegoEditarDto
@@ -7,12 +6,12 @@ namespace GameHub.Application.Dtos.Videojuego
         public string Descripcion { get; set; } = null!;
         public DateOnly FechaLanzamiento { get; set; }
         public decimal Precio { get; set; }
-        public string? UrlImagen { get; set; } = null!;
+        public string? UrlImagen { get; set; }
 
-        //FK
+        // FK — UserId se omite: editar no cambia el propietario del videojuego
         public int GeneroId { get; set; }
 
-        public string DesarrolladorId { get; set; } = null!; 
+        // Plataformas seleccionadas
+        public List<int> PlataformaIds { get; set; } = new();
     }
 }
-

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using GameHub.Api.Request.Videojuego;
 using GameHub.Application.Dtos.Videojuego;
 using GameHub.Application.Interface.Service;
@@ -44,6 +44,41 @@ namespace GameHub.Api.Controllers
             return Ok(new RespuestaPaginada<VideojuegoDto>(registros, total, pagina, tamano));
         }
 
+        [HttpGet("admin")]
+        [Authorize(Roles = "Admin,Desarrollador")]
+        public async Task<ActionResult<RespuestaPaginada<VideojuegoDto>>> ObtenerParaAdmin([FromQuery] int pagina = 1, [FromQuery] int tamano = 10)
+        {
+            var esAdmin = User.IsInRole("Admin");
+
+            IEnumerable<VideojuegoDto> registros;
+            int total;
+
+            if (esAdmin)
+            {
+                registros = await _service.ObtenerVideojuegoDtosAsync(pagina, tamano);
+                total = await _service.ContarAsync();
+            }
+            else
+            {
+                var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(usuarioId)) return Unauthorized();
+
+                registros = await _service.ObtenerPorUsuarioPaginadoAsync(usuarioId, pagina, tamano);
+                total = await _service.ContarPorUsuarioAsync(usuarioId);
+            }
+
+            return Ok(new RespuestaPaginada<VideojuegoDto>(registros, total, pagina, tamano));
+        }
+
+        [HttpGet("usuario/{usuarioId}")]
+        [AllowAnonymous]
+        public async Task<ActionResult<RespuestaPaginada<VideojuegoDto>>> ObtenerPorUsuario(string usuarioId, [FromQuery] int pagina = 1, [FromQuery] int tamano = 10)
+        {
+            var registros = await _service.ObtenerPorUsuarioPaginadoAsync(usuarioId, pagina, tamano);
+            var total = await _service.ContarPorUsuarioAsync(usuarioId);
+            return Ok(new RespuestaPaginada<VideojuegoDto>(registros, total, pagina, tamano));
+        }
+
         [HttpGet("{id:int}", Name = "ObtenerVideojuego")]
         [AllowAnonymous]
         public async Task<ActionResult<VideojuegoDto>> ObtenerPorId(int id)
@@ -57,18 +92,18 @@ namespace GameHub.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin,Desarrollador")]
+        [Authorize(Roles = "Desarrollador")]
         public async Task<ActionResult<VideojuegoDto>> Crear([FromForm] VideojuegoCrearRequest request)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
+            // El servidor obtiene el ID del usuario desde el token JWT — el cliente no lo envía
             var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
             if (string.IsNullOrWhiteSpace(usuarioId))
                 return Unauthorized("Usuario no autenticado.");
 
-            // Subida a Cloudinary 
+            // Subida a Cloudinary
             var imagenUrl = await _imageService.SubirImagenAsync(
                 request.UrlImagen.OpenReadStream(),
                 request.UrlImagen.FileName,
@@ -76,7 +111,6 @@ namespace GameHub.Api.Controllers
                 folder: "videojuegos"
             );
 
-            // Mapeo manual del Request al DTO de creación
             var dato = new VideojuegoCrearDto
             {
                 Titulo = request.Titulo,
@@ -84,20 +118,39 @@ namespace GameHub.Api.Controllers
                 Precio = request.Precio,
                 FechaLanzamiento = request.FechaLanzamiento,
                 GeneroId = request.GeneroId,
-                UserId = usuarioId
+                UserId = usuarioId,
+                PlataformaIds = request.PlataformaIds
             };
 
-            var registroCreado = await _service.CrearAsync(dato, imagenUrl);
-
-            return CreatedAtRoute("ObtenerVideojuego", new { id = registroCreado.Id }, registroCreado);
+            try
+            {
+                var registroCreado = await _service.CrearAsync(dato, imagenUrl);
+                return CreatedAtRoute("ObtenerVideojuego", new { id = registroCreado.Id }, registroCreado);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpPut("{id:int}")]
-        [Authorize(Roles = "Admin,Desarrollador")]
+        [Authorize(Roles = "Desarrollador")]
         public async Task<ActionResult<VideojuegoDto>> Editar(int id, [FromForm] VideojuegoEditarRequest request)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
+
+            // El servidor obtiene el ID del usuario desde el token JWT — el cliente no lo envía
+            var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(usuarioId))
+                return Unauthorized("Usuario no autenticado.");
+
+            // Validar propiedad del videojuego
+            var juegoExistente = await _service.ObtenerPorIdAsync(id);
+            if (juegoExistente == null)
+                return NotFound();
+            if (juegoExistente.DesarrolladorId != usuarioId)
+                return Forbid("No tienes permiso para editar este videojuego.");
 
             string? nuevaImagenUrl = null;
 
@@ -118,20 +171,37 @@ namespace GameHub.Api.Controllers
                 Precio = request.Precio,
                 FechaLanzamiento = request.FechaLanzamiento,
                 GeneroId = request.GeneroId,
-                DesarrolladorId = request.DesarrolladorId
+                PlataformaIds = request.PlataformaIds
+                // UserId se omite: el mapper preserva el desarrollador original
             };
 
-            var registroActualizado = await _service.ActualizarAsync(id, dato, nuevaImagenUrl);
-
-            return Ok(registroActualizado);
+            try
+            {
+                var registroActualizado = await _service.ActualizarAsync(id, dato, nuevaImagenUrl);
+                return Ok(registroActualizado);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "Admin,Desarrollador")]
         public async Task<ActionResult> Eliminar(int id)
         {
-            await _service.EliminarAsync(id);
+            var esAdmin = User.IsInRole("Admin");
+            if (!esAdmin)
+            {
+                var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var juegoExistente = await _service.ObtenerPorIdAsync(id);
+                if (juegoExistente == null)
+                    return NotFound();
+                if (juegoExistente.DesarrolladorId != usuarioId)
+                    return Forbid("No tienes permiso para eliminar este videojuego.");
+            }
 
+            await _service.EliminarAsync(id);
             return NoContent();
         }
     }

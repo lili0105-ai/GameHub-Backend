@@ -1,4 +1,4 @@
-﻿using GameHub.Application.Dtos.Videojuego;
+using GameHub.Application.Dtos.Videojuego;
 
 namespace GameHub.Application.Interface.Service
 {
@@ -9,6 +9,8 @@ namespace GameHub.Application.Interface.Service
         Task<IEnumerable<VideojuegoDto>> BuscarVideojuegoDtosAsync(string valor, int pagina, int tamano);
         Task<int> ContarAsync();
         Task<int> ContarBusquedaAsync(string valor);
+        Task<IEnumerable<VideojuegoDto>> ObtenerPorUsuarioPaginadoAsync(string userId, int pagina, int tamano);
+        Task<int> ContarPorUsuarioAsync(string userId);
 
         Task<VideojuegoDto> CrearAsync(VideojuegoCrearDto dto, string imagenUrl);
         Task<VideojuegoDto> ActualizarAsync(int id, VideojuegoEditarDto dto, string? nuevaImagenUrl);

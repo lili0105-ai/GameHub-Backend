@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+
+using AutoMapper;
 using GameHub.Application.Dtos.Usuario;
 using GameHub.Application.Interface.Repository;
 using GameHub.Application.Interface.Service;
@@ -49,7 +50,8 @@ namespace GameHub.Application.Service
                 Email = usuario.Email!,
                 Rol = roles.FirstOrDefault() ?? "",
                 PhoneNumber = usuario.PhoneNumber ?? "",
-                Pais = usuario.Pais ?? ""
+                Pais = usuario.Pais ?? "",
+                UrlImagen = usuario.UrlImagen
             };
         }
 

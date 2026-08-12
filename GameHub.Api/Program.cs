@@ -42,9 +42,12 @@ var connectionString =
     $"Port={port};" +
     $"Database={database};" +
     $"Username={user};" +
-    $"Password={password};"+
-    $"SSL Mode=Require;" +
-    $"Trust Server Certificate=true;";
+    $"Password={password};";
+
+if (host != "localhost")
+{
+    connectionString += "SSL Mode=Require;Trust Server Certificate=true;";
+}
 
 // Registrar el contexto con la cadena de conexión
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

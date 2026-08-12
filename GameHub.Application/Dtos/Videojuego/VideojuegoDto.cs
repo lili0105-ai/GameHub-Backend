@@ -1,4 +1,6 @@
-﻿namespace GameHub.Application.Dtos.Videojuego
+using GameHub.Application.Dtos.Plataforma;
+
+namespace GameHub.Application.Dtos.Videojuego
 {
     public class VideojuegoDto
     {
@@ -16,5 +18,9 @@
         // Datos del Desarrollador (Usuario de Identity)
         public string DesarrolladorId { get; set; } = null!;
         public string NombreDesarrollador { get; set; } = null!;
+
+        // Plataformas asociadas
+        public List<int> PlataformaIds { get; set; } = new();
+        public List<PlataformaDto> Plataformas { get; set; } = new();
     }
 }

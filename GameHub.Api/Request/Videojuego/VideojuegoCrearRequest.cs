@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Http; // <--- AGREGA ESTE USING
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace GameHub.Api.Request.Videojuego
 {
@@ -16,7 +16,8 @@ namespace GameHub.Api.Request.Videojuego
         [Required(ErrorMessage = "La fecha de lanzamiento es requerida.")]
         public DateOnly FechaLanzamiento { get; set; }
 
-        [Range(0.01, double.MaxValue, ErrorMessage = "El precio del videojuego debe ser mayor a cero.")]
+        // Precio opcional, permite 0 para juegos gratuitos
+        [Range(0, double.MaxValue, ErrorMessage = "El precio no puede ser negativo.")]
         public decimal Precio { get; set; }
 
         [Required(ErrorMessage = "La imagen del videojuego es requerida.")]
@@ -25,7 +26,7 @@ namespace GameHub.Api.Request.Videojuego
         [Required(ErrorMessage = "El género del videojuego es requerido.")]
         public int GeneroId { get; set; }
 
-        [Required(ErrorMessage = "El usuario desarrollador es requerido.")]
-        public string UserId { get; set; } = null!;
+        // IDs de las plataformas seleccionadas (el frontend solo envía IDs)
+        public List<int> PlataformaIds { get; set; } = new();
     }
 }

@@ -86,6 +86,9 @@ namespace GameHub.Infrastructure.Migrations
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("UrlImagen")
+                        .HasColumnType("text");
+
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -211,10 +214,7 @@ namespace GameHub.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Videojuegos", t =>
-                        {
-                            t.HasCheckConstraint("CK_Videojuego_Precio", "\"Precio\" > 0");
-                        });
+                    b.ToTable("Videojuegos");
                 });
 
             modelBuilder.Entity("GameHub.Domain.Entities.VideojuegoPlataforma", b =>

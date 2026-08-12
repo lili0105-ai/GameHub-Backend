@@ -1,4 +1,4 @@
-﻿using GameHub.Domain.Entities;
+using GameHub.Domain.Entities;
 
 namespace GameHub.Application.Interface.Repository
 {
@@ -12,7 +12,9 @@ namespace GameHub.Application.Interface.Repository
         Task<Videojuego> CrearAsync(Videojuego videojuego);
         Task ActualizarAsync(Videojuego videojuego);
         Task EliminarAsync(int id);
-        Task<IEnumerable<Videojuego>> ObtenerPorUsuarioAsync(string userId);
+        Task<IEnumerable<Videojuego>> ObtenerPorUsuarioAsync(string userId, int pagina, int tamano);
         Task<int> ContarPorUsuarioAsync(string userId);
+        Task EliminarPlataformasAsync(int videojuegoId);
+        Task ActualizarConPlataformasAsync(Videojuego videojuego, List<int> nuevosPlataformaIds);
     }
 }
